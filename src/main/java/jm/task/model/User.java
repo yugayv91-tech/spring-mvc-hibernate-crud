@@ -28,12 +28,12 @@ public class User {
     @Min(value = 0, message = "Возраст не может быть отрицательным")
     @Max(value = 120, message = "Возраст не может быть больше 120")
     @Column
-    private Byte age;
+    private Integer age;
 
     public User() {
     }
 
-    public User(String name, String lastName, Byte age) {
+    public User(String name, String lastName, Integer age) {
         this.name = name;
         this.lastName = lastName;
         this.age = age;
@@ -63,11 +63,11 @@ public class User {
         this.lastName = lastName;
     }
 
-    public Byte getAge() {
+    public Integer getAge() {
         return age;
     }
 
-    public void setAge(Byte age) {
+    public void setAge(Integer age) {
         this.age = age;
     }
 }

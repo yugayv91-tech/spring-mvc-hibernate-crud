@@ -1,3 +1,4 @@
+
 # Spring MVC Hibernate CRUD
 
 A web application for managing users, built with Spring MVC, Hibernate, Thymeleaf and MySQL.
@@ -25,31 +26,77 @@ A web application for managing users, built with Spring MVC, Hibernate, Thymelea
 - Display validation errors
 - Persist data in MySQL
 
-## Configuration
+## Database Configuration
 
-Create a MySQL database:
+Create the database in MySQL:
 
 ```sql
 CREATE DATABASE spring_mvc_crud;
 ```
 
-Configure the following environment variables:
+## Environment Variables
 
-- `DB_URL` — `jdbc:mysql://localhost:3306/spring_mvc_crud`
-- `DB_USER` — your MySQL username
-- `DB_PASSWORD` — your MySQL password
+The application uses environment variables to configure the database connection.
+
+Set the following variables:
+
+| Variable | Description | Example |
+|---|---|---|
+| DB_URL | Database connection URL | jdbc:mysql://localhost:3306/spring_mvc_crud |
+| DB_USER | MySQL username | root |
+| DB_PASSWORD | MySQL password | your_password |
+
+Do not commit real database credentials to the repository.
+
+### Configuring Tomcat in IntelliJ IDEA
+
+1. Open Run → Edit Configurations.
+2. Select your Tomcat Server configuration.
+3. Open the Server tab.
+4. Find the Environment variables field.
+5. Add the following variables:
+
+```text
+DB_URL=jdbc:mysql://localhost:3306/spring_mvc_crud
+DB_USER=root
+DB_PASSWORD=your_password
+```
+
+6. Apply the changes and restart Tomcat.
+
+Replace `your_password` with your actual MySQL password.
+
+### Configuring Tomcat on Windows
+
+Before starting Tomcat, configure the environment variables in Windows or in the terminal session.
+
+Example in PowerShell:
+
+```powershell
+$env:DB_URL="jdbc:mysql://localhost:3306/spring_mvc_crud"
+$env:DB_USER="root"
+$env:DB_PASSWORD="your_password"
+```
+
+Then start Tomcat from the same PowerShell session.
 
 ## Build and Run
 
-Build the project:
+Build the project using Maven:
 
 ```bash
 mvn clean package
 ```
 
-Deploy the generated WAR file from the `target` directory to Apache Tomcat 11.
+The generated WAR file will be located in:
 
-Open the application in your browser:
+```text
+target/spring-mvc-crud.war
+```
+
+Deploy the WAR file to Apache Tomcat 11.
+
+Open the application:
 
 ```text
 http://localhost:8080/spring-mvc-crud/
@@ -66,6 +113,5 @@ src/main/java/jm/task/
 └── service/
 
 src/main/resources/
-├── templates/
-└── application.properties
+└── templates/
 ```

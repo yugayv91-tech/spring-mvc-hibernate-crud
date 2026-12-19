@@ -1,36 +1,17 @@
 package jm.task.service;
 
-import jm.task.dao.UserDao;
 import jm.task.model.User;
-import org.springframework.stereotype.Service;
 import java.util.List;
 
-@Service
-public class UserService {
+public interface UserService {
 
-    private final UserDao userDao;
+    void saveUser(User user);
 
-    public UserService(UserDao userDao) {
-        this.userDao = userDao;
-    }
+    void updateUser(User user);
 
-    public void saveUser(User user) {
-        userDao.saveUser(user);
-    }
+    void removeUser(User user);
 
-    public void updateUser(User user) {
-        userDao.updateUser(user);
-    }
+    User getUserById(Long id);
 
-    public void removeUser(User user) {
-        userDao.removeUser(user);
-    }
-
-    public User getUserById(Long id) {
-        return userDao.getUserById(id);
-    }
-
-    public List<User> getAllUsers() {
-        return userDao.getAllUsers();
-    }
+    List<User> getAllUsers();
 }
