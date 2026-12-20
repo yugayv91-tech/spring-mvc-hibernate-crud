@@ -25,6 +25,11 @@ A web application for managing users, built with Spring Boot, Spring Data JPA, H
 - Display validation errors
 - Persist data in MySQL
 
+## Data Access
+
+The application uses Spring Data JPA with JpaRepository
+for database operations.
+
 ## Database Configuration
 
 Create the database in MySQL:
@@ -109,8 +114,8 @@ http://localhost:8080/
 ```text
 src/main/java/jm/task/
 ├── controller/
-├── dao/
 ├── model/
+├── repository/
 ├── service/
 └── SpringBootCrudApplication.java
 
