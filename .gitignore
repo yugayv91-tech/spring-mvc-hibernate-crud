@@ -52,3 +52,10 @@ build/
 # macOS
 .DS_Store
 users.http
+# Local Spring configuration
+application-local.properties
+application-*.local.properties
+
+# Logs
+*.log
+logs/

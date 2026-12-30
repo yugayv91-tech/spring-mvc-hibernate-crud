@@ -1,48 +1,412 @@
 
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Пользователь</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel - New User</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #ffffff;
+            color: #212529;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .top-navbar {
+            height: 36px;
+            padding: 0 20px;
+            background: #343a40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .logout-button {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #adb5bd;
+            font-size: 11px;
+        }
+
+        .logout-button:hover {
+            color: white;
+        }
+
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 36px);
+        }
+
+        .sidebar {
+            flex: 0 0 16%;
+            max-width: 16%;
+            background: white;
+            padding-top: 10px;
+        }
+
+        .sidebar-link {
+            display: block;
+            width: 100%;
+            padding: 5px 10px;
+            margin-bottom: 2px;
+            color: #007bff;
+            text-align: center;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .sidebar-link.active {
+            color: white;
+            background: #007bff;
+            border-radius: 2px;
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .page-title {
+            margin: 0 0 5px;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link {
+            padding: 8px 12px;
+            color: #007bff;
+            font-size: 12px;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #495057;
+        }
+
+        .form-panel {
+            background: white;
+            border: 1px solid #e2e2e2;
+        }
+
+        .panel-heading {
+            padding: 10px 14px;
+            background: #f7f7f7;
+            border-bottom: 1px solid #e2e2e2;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .form-body {
+            padding: 18px 15px 12px;
+        }
+
+        .user-form {
+            width: 264px;
+            max-width: 100%;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            height: 25px;
+            padding: 3px 8px;
+            font-size: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 3px;
+        }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
+        }
+
+        select.form-control {
+            height: 33px;
+            padding: 2px 8px;
+        }
+
+        .btn-add-user {
+            padding: 6px 12px;
+            background: #28a745;
+            border: 1px solid #28a745;
+            border-radius: 4px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .btn-add-user:hover {
+            background: #218838;
+            border-color: #1e7e34;
+            color: white;
+        }
+
+        .validation-error {
+            display: block;
+            margin-top: 4px;
+            color: #dc3545;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                flex: 0 0 100px;
+                max-width: 100px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<h1 th:text="${user.id == null ? 'Добавить пользователя' : 'Редактировать пользователя'}">
-    Пользователь
-</h1>
+<!-- Верхняя панель -->
+<nav class="top-navbar">
 
-<form th:action="${user.id == null} ? @{/users/save} : @{/users/update}"
-      th:object="${user}" method="post">
+    <div class="user-info">
 
+        <strong th:text="${#authentication.name}">
+            admin@admin
+        </strong>
 
-    <input type="hidden" th:field="*{id}">
+        <span>with roles</span>
 
-    <div>
-        <label>Имя:</label>
-        <input type="text" th:field="*{name}">
-        <span th:if="${#fields.hasErrors('name')}"
-              th:errors="*{name}"></span>
+        <span th:each="authority : ${#authentication.authorities}"
+              th:text="${'[' + #strings.replace(authority.authority, 'ROLE_', '') + ']'}">
+            [ADMIN]
+        </span>
+
     </div>
 
-    <div>
-        <label>Фамилия:</label>
-        <input type="text" th:field="*{lastName}">
-        <span th:if="${#fields.hasErrors('lastName')}"
-              th:errors="*{lastName}"></span>
-    </div>
+    <form th:action="@{/logout}" method="post" class="m-0">
+        <button type="submit" class="logout-button">
+            Logout
+        </button>
+    </form>
 
-    <div>
-        <label>Возраст:</label>
-        <input type="number" th:field="*{age}">
-        <span th:if="${#fields.hasErrors('age')}"
-              th:errors="*{age}"></span>
-    </div>
+</nav>
 
-    <button type="submit">Сохранить</button>
+<div class="main-layout">
 
-</form>
+    <!-- Боковое меню -->
+    <aside class="sidebar">
 
-<a th:href="@{/users}">Вернуться к списку</a>
+        <a th:href="@{/admin}"
+           class="sidebar-link active">
+            Admin
+        </a>
+
+        <a th:href="@{/user}"
+           class="sidebar-link">
+            User
+        </a>
+
+    </aside>
+
+    <!-- Основная область -->
+    <main class="content">
+
+        <h1 class="page-title">
+            Admin panel
+        </h1>
+
+        <!-- Вкладки -->
+        <ul class="nav nav-tabs">
+
+            <li class="nav-item">
+                <a class="nav-link"
+                   th:href="@{/admin/users}">
+                    All Users
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link active"
+                   th:href="@{/admin/users/new}">
+                    New User
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- Форма добавления -->
+        <div class="form-panel">
+
+            <div class="panel-heading">
+                Add new user
+            </div>
+
+            <div class="form-body">
+
+                <form class="user-form"
+                      th:object="${user}"
+                      th:with="formAction=${user.id == null ? '/admin/users/save' : '/admin/users/update'}"
+                      th:action="@{${formAction}}"
+                      method="post">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <!-- First Name -->
+                    <div class="form-group">
+
+                        <label for="name">First Name</label>
+
+                        <input type="text"
+                               id="name"
+                               th:field="*{name}"
+                               class="form-control">
+
+                        <span class="validation-error"
+                              th:if="${#fields.hasErrors('name')}"
+                              th:errors="*{name}">
+                        </span>
+
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="form-group">
+
+                        <label for="lastName">Last Name</label>
+
+                        <input type="text"
+                               id="lastName"
+                               th:field="*{lastName}"
+                               class="form-control">
+
+                        <span class="validation-error"
+                              th:if="${#fields.hasErrors('lastName')}"
+                              th:errors="*{lastName}">
+                        </span>
+
+                    </div>
+
+                    <!-- Age -->
+                    <div class="form-group">
+
+                        <label for="age">Age</label>
+
+                        <input type="number"
+                               id="age"
+                               th:field="*{age}"
+                               class="form-control">
+
+                        <span class="validation-error"
+                              th:if="${#fields.hasErrors('age')}"
+                              th:errors="*{age}">
+                        </span>
+
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+
+                        <label for="username">Email</label>
+
+                        <input type="text"
+                               id="username"
+                               th:field="*{username}"
+                               class="form-control">
+
+                        <span class="validation-error"
+                              th:if="${#fields.hasErrors('username')}"
+                              th:errors="*{username}">
+                        </span>
+
+                        <span class="validation-error"
+                              th:if="${usernameError != null}"
+                              th:text="${usernameError}">
+                        </span>
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               th:required="${user.id == null}">
+
+                        <span class="validation-error"
+                              th:if="${#fields.hasErrors('password')}"
+                              th:errors="*{password}">
+                        </span>
+
+                    </div>
+
+                    <!-- Roles -->
+                    <div class="form-group">
+
+                        <label for="roleIds">Role</label>
+
+                        <select id="roleIds"
+                                name="roleIds"
+                                class="form-control"
+                                multiple
+                                size="2">
+
+                            <option th:each="role : ${roles}"
+                                    th:value="${role.id}"
+                                    th:text="${#strings.replace(role.name, 'ROLE_', '')}"
+                                    th:selected="${selectedRoleIds != null and selectedRoleIds.contains(role.id)}">
+                                ADMIN
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Кнопка -->
+                    <button type="submit" class="btn-add-user">
+                        Add new user
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
 
 </body>
 </html>

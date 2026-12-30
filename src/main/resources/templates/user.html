@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Information Page</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #212529;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .top-navbar {
+            height: 36px;
+            padding: 0 20px;
+            background: #343a40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            font-size: 13px;
+        }
+
+        .user-info strong {
+            font-weight: 600;
+        }
+
+        .logout-button {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #adb5bd;
+            font-size: 11px;
+        }
+
+        .logout-button:hover {
+            color: #ffffff;
+        }
+
+        .main-layout {
+            display: flex;
+            min-height: calc(100vh - 36px);
+        }
+
+        .sidebar {
+            flex: 0 0 16%;
+            max-width: 16%;
+            min-height: calc(100vh - 36px);
+            padding-top: 10px;
+            background: #ffffff;
+        }
+
+        .sidebar-link {
+            display: block;
+            width: 100%;
+            padding: 5px 10px;
+            margin-bottom: 2px;
+            color: #007bff;
+            text-align: center;
+            text-decoration: none;
+            font-size: 12px;
+            border-radius: 2px;
+        }
+
+        .sidebar-link:hover {
+            color: #007bff;
+            background: #f1f3f5;
+        }
+
+        .sidebar-link.active {
+            color: #ffffff;
+            background: #007bff;
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+            min-height: calc(100vh - 36px);
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .page-title {
+            margin: 0 0 5px;
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .user-panel {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e2e2;
+        }
+
+        .panel-heading {
+            padding: 10px 14px;
+            background: #f7f7f7;
+            border-bottom: 1px solid #e2e2e2;
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .table-wrapper {
+            padding: 12px 14px 20px;
+            overflow-x: auto;
+        }
+
+        .user-table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .user-table th {
+            padding: 9px 8px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 1px solid #e2e2e2;
+        }
+
+        .user-table td {
+            padding: 9px 8px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .user-table tbody tr {
+            background: #f2f2f2;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                flex: 0 0 100px;
+                max-width: 100px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Верхняя панель -->
+<nav class="top-navbar">
+
+    <div class="user-info">
+
+        <strong th:text="${#authentication.name}">
+            user@user
+        </strong>
+
+        <span>with roles</span>
+
+        <span th:each="authority : ${#authentication.authorities}"
+              th:text="${'[' + #strings.replace(authority.authority, 'ROLE_', '') + ']'}">
+            [USER]
+        </span>
+
+    </div>
+
+    <form th:action="@{/logout}" method="post" class="m-0">
+
+        <button type="submit" class="logout-button">
+            Logout
+        </button>
+
+    </form>
+
+</nav>
+
+<div class="main-layout">
+
+    <!-- Боковое меню -->
+    <aside class="sidebar">
+
+        <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+           th:href="@{/admin}"
+           class="sidebar-link">
+            Admin
+        </a>
+
+        <a th:href="@{/user}"
+           class="sidebar-link active">
+            User
+        </a>
+
+    </aside>
+
+    <!-- Основная область -->
+    <main class="content">
+
+        <h1 class="page-title">
+            User Information Page
+        </h1>
+
+        <div class="user-panel">
+
+            <div class="panel-heading">
+                About User
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="user-table">
+
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Age</th>
+                        <th>Email</th>
+                        <th>Roles</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+
+                        <td th:text="${user.id}">2</td>
+
+                        <td th:text="${user.name}">
+                            User
+                        </td>
+
+                        <td th:text="${user.lastName}">
+                            User
+                        </td>
+
+                        <td th:text="${user.age}">
+                            38
+                        </td>
+
+                        <td th:text="${user.username}">
+                            user@user
+                        </td>
+
+                        <td>
+
+                            <span th:each="role : ${user.roles}"
+                                  th:text="${'[' + #strings.replace(role.name, 'ROLE_', '') + ']'}">
+                                [USER]
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
